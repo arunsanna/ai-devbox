@@ -1,0 +1,15 @@
+version: '3.8'
+
+services:
+  ai-container:
+    build: .
+    image: ai-container:latest
+    container_name: ai-dev-container
+    volumes:
+      - .:/workspace
+      - ~/.anthropic:/root/.anthropic
+    environment:
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+    stdin_open: true
+    tty: true
+    working_dir: /workspace
