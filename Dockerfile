@@ -56,10 +56,16 @@ ENV DEVCONTAINER=true
 RUN mkdir -p /workspace /home/devuser/.claude && \
   chown -R devuser:devuser /workspace /home/devuser/.claude
 
+# Create Claude settings.json with API key from environment variable
+RUN echo '{}' > /home/devuser/.claude/settings.json && \
+  chown devuser:devuser /home/devuser/.claude/settings.json
+
 WORKDIR /workspace
 
 COPY test-packages.sh /workspace/test-packages.sh
-RUN chmod +x /workspace/test-packages.sh
+COPY test-auth.sh /workspace/test-auth.sh
+COPY configure-claude.sh /workspace/configure-claude.sh
+RUN chmod +x /workspace/test-packages.sh /workspace/test-auth.sh /workspace/configure-claude.sh
 
 RUN ARCH=$(dpkg --print-architecture) && \
   wget "https://github.com/dandavison/delta/releases/download/0.18.2/git-delta_0.18.2_${ARCH}.deb" && \
@@ -78,8 +84,9 @@ RUN sh -c "$(wget -O- https://github.com/deluan/zsh-in-docker/releases/download/
   -a "source /usr/share/doc/fzf/examples/key-bindings.zsh" \
   -a "source /usr/share/doc/fzf/examples/completion.zsh"
 
-RUN npm install -g @anthropic-ai/claude-code
+# AI CLI Tools - pinned versions for reproducibility
+RUN npm install -g @anthropic-ai/claude-code@2.0.69
 
-RUN npm install -g @openai/codex
+RUN npm install -g @openai/codex@0.72.0
 
 CMD ["/bin/zsh"]

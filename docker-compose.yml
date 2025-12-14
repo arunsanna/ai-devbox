@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   ai-container:
     build: .
@@ -7,9 +5,15 @@ services:
     container_name: ai-dev-container
     volumes:
       - .:/workspace
-      - ~/.anthropic:/root/.anthropic
+      - ~/.anthropic:/home/devuser/.anthropic
     environment:
       - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
     stdin_open: true
     tty: true
     working_dir: /workspace
+    command: >
+      bash -c "
+        /workspace/configure-claude.sh &&
+        exec /bin/zsh
+      "
